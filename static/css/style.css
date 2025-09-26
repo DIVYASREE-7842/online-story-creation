@@ -1,0 +1,109 @@
+/* Custom CSS for StoryHub */
+
+body {
+    font-family: 'Open Sans', sans-serif;
+    background-color: #cfd6dc;
+    color: #333;
+}
+
+h1, h2, h3, h4, h5, h6, .navbar-brand {
+    font-family: 'Merriweather', serif;
+    font-weight: 700;
+}
+
+.hero-section {
+   background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 15px;
+    margin-top: 20px;
+    background-size: 200% 200%;
+    animation: gradientBG 15s ease infinite;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.story-card .card-title {
+    transition: color 0.3s ease;
+}
+
+.story-card:hover .card-title {
+    color: #0d6efd;
+}
+.story-card:hover {
+        transform: scale(1.02);
+        transition: 0.3s;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+
+.story-content {
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+.empty-state {
+    opacity: 0;
+    animation: fadeIn 1s ease forwards;
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.navbar {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.avatar {
+    transition: transform 0.3s ease;
+}
+
+.avatar:hover {
+    transform: scale(1.1);
+}
+
+.list-group-item {
+    transition: background-color 0.3s ease;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 3rem 1rem;
+    }
+    
+    .display-4 {
+        font-size: 2.5rem;
+    }
+}

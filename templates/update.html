@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Update {{ story.title }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg animate__animated animate__fadeIn">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center mb-0">Update Your Story</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('update_story', id=story.id) }}" enctype="multipart/form-data" onsubmit="return validateStoryForm();">
+
+                        <div class="mb-4">
+                            <label for="title" class="form-label">Story Title</label>
+                            <input type="text" class="form-control form-control-lg" id="title" name="title" value="{{ story.title }}" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="genre" class="form-label">Genre</label>
+                            <select class="form-select" id="genre" name="genre">
+                                <option value="Fantasy" {% if story.genre == 'Fantasy' %}selected{% endif %}>Fantasy</option>
+                                <option value="Sci-Fi" {% if story.genre == 'Sci-Fi' %}selected{% endif %}>Science Fiction</option>
+                                <option value="Mystery" {% if story.genre == 'Mystery' %}selected{% endif %}>Mystery</option>
+                                <option value="Comdey" {% if story.genre == 'Comedy' %}selected{% endif %}>Comedy</option>
+                                <option value="Horror" {% if story.genre == 'Horror' %}selected{% endif %}>Horror</option>
+                                <option value="Thriller" {% if story.genre == 'Thriller' %}selected{% endif %}>Thriller</option>
+                                <option value="Historical" {% if story.genre == 'Historical' %}selected{% endif %}>Historical</option>
+                                <option value="Adventure" {% if story.genre == 'Adventure' %}selected{% endif %}>Adventure</option>
+                                 <option value="Action Comic" {% if story.genre == 'Action Comic' %}selected{% endif %}>Action Comic</option>
+                                <option value="Other" {% if story.genre == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label for="content" class="form-label">Your Story</label>
+                            <textarea class="form-control" id="content" name="content" rows="12" required>{{ story.content }}</textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="auth" class="form-label">Author Name </label>
+                            <input type="text" class="form-control form-control-lg" id="auth" name="author" value="{{story.author}}">
+                        </div>
+
+                         <div class="mb-4">
+                            <label for="photo"  class="form-label">Author Photo</label>
+                            <input type="file" id="photo" name="auth_pp" class="form-control">
+                        </div>
+                       
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('view', id=story.id) }}" class="btn btn-outline-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Update Story</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const updateForm = document.querySelector("form");
+    
+    updateForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+        
+        // Validation
+        const title = document.querySelector("#title").value.trim();
+        const genre = document.querySelector("#genre").value;
+        const content = document.querySelector("#content").value.trim();
+        const author = document.querySelector("#auth").value.trim();
+        
+        if (!title) {
+            alert("Story title is required!");
+            return;
+        }
+        
+        if (!genre) {
+            alert("Please select a genre!");
+            return;
+        }
+        
+        if (content.length < 50) {
+            alert("Story content should be at least 50 characters!");
+            return;
+        }
+        
+        if (!author) {
+            alert("Author name is required!");
+            return;
+        }
+        
+        const formData = new FormData(this);
+        
+        fetch(this.action, {
+            method: "POST",
+            body: formData
+        })
+        .then(response => {
+            if (!response.ok) throw new Error(response.statusText);
+            return response.text();
+        })
+        .then(message => {
+            alert(message);
+            window.location.href = "{{ url_for('view', id=story.id) }}";
+        })
+        .catch(error => {
+            alert("Story update failed: " + error);
+        });
+    });
+});
+</script>
+{% endblock %}

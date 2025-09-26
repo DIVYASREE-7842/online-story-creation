@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}All Stories{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>All Stories</h2>
+        <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Home
+        </a>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            {% for story in stories %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="position-relative">
+                        <!-- Image -->
+                        {% if story.auth_pp %}
+                        <img src="{{ url_for('static', filename='uploads/' ~ story.auth_pp) }}"
+                            alt="{{ story.author }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-book-open fa-3x text-white"></i>
+                        </div>
+                        {% endif %}
+
+                        <!-- Title Overlay -->
+                        <div class="position-absolute bottom-0 start-0 w-100 text-white p-2"
+                            style="background: rgba(0,0,0,0.5);">
+                            <h5 class="mb-0">{{ story.title }}</h5>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0 fw-bold">BY {{ story.author }}</h6>
+                            <span class="badge bg-primary">{{ story.genre if story.genre else 'General' }}</span>
+                        </div>
+
+                        <!-- Story preview (truncated) -->
+                        <p class="card-text">
+                            {{ story.content[:100] }}{% if story.content|length > 100 %}...{% endif %}
+                        </p>
+
+                        <!-- Like / Dislike / Download -->
+                        <div class="mb-2">
+                            <div class="mt-3">
+                                <button class="like-btn btn btn-sm {% if user_vote == 'like' %}btn-success{% else %}btn-outline-success{% endif %}" data-id="{{ story.id }}">
+                                    👍 <span class="like-count">{{ story.likes if story.likes else 0 }}</span>
+                                </button>
+
+                                <button class="dislike-btn btn btn-sm {% if user_vote == 'dislike' %}btn-danger{% else %}btn-outline-danger{% endif %}" data-id="{{ story.id }}">
+                                    👎 <span class="dislike-count">{{ story.dislikes if story.dislikes else 0 }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Read More -->
+                        <a href="{{ url_for('view', id=story.id) }}" class="btn btn-primary btn-sm">Read More</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+        <div class="d-flex justify-content-center mt-4">
+            <nav>
+                <ul class="pagination">
+                    <!-- Previous Button -->
+                    <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('view_stories', page=page-1) }}">Previous</a>
+                    </li>
+
+                    <!-- Page Numbers -->
+                    {% for p in range(1, total_pages+1) %}
+                    <li class="page-item {% if p == page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('view_stories', page=p) }}">{{ p }}</a>
+                    </li>
+                    {% endfor %}
+
+                    <!-- Next Button -->
+                    <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('view_stories', page=page+1) }}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        console.log("DOM loaded, setting up story reactions...");
+
+        // Like buttons
+        const likeButtons = document.querySelectorAll(".like-btn");
+        if (likeButtons.length === 0) {
+            console.log("No like buttons found");
+        } else {
+            likeButtons.forEach(button => {
+                button.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    handleReaction(this, 'like');
+                });
+            });
+        }
+
+        // Dislike buttons
+        const dislikeButtons = document.querySelectorAll(".dislike-btn");
+        if (dislikeButtons.length === 0) {
+            console.log("No dislike buttons found");
+        } else {
+            dislikeButtons.forEach(button => {
+                button.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    handleReaction(this, 'dislike');
+                });
+            });
+        }
+
+        // Unified reaction handler
+        function handleReaction(button, reactionType) {
+            const storyId = button.dataset.id;
+            const originalText = button.innerHTML;
+
+            console.log(`${reactionType} button clicked for story ${storyId}`);
+
+            // Show loading state
+            button.innerHTML = '⏳';
+            button.disabled = true;
+
+            fetch(`/${reactionType}/${storyId}`, {
+                method: "POST",
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return response.text();
+            })
+            .then(message => {
+                console.log(`${reactionType} successful:`, message);
+                // Reload the page to show updated counts
+                setTimeout(() => location.reload(), 500);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("Error: " + error.message);
+                // Restore button
+                button.innerHTML = originalText;
+                button.disabled = false;
+            });
+        }
+    });
+</script>
+{% endblock %}

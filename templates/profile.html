@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.username }}'s Profile{% endblock %}
+
+{% block content %}
+
+<div class="container my-5 animate__animated animate__fadeIn">
+    <div class="row">
+        <!-- User Profile Card -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3 class="mb-0">My Account</h3>
+                </div>
+                <div class="card-body p-3">
+                    <div class="col-12 text-center mb-3">
+                        {% if user.photo %}
+                        <img src="{{ url_for('static', filename='uploads/' ~ user.photo) }}" alt="Profile Photo"
+                            class="rounded-circle shadow" style="width:120px; height:120px; object-fit:cover;">
+                        {% else %}
+                        <img src="{{ url_for('static', filename='uploads/default.png') }}" alt="Profile Photo"
+                            class="rounded-circle shadow" style="width:120px; height:120px; object-fit:cover;">
+                        {% endif %}
+                    </div>
+                    <div class="mb-2"><strong>Username:</strong> {{ user.username or 'Not set' }}</div>
+                    <div class="mb-2"><strong>Email:</strong> {{ user.email or 'Not set' }}</div>
+                    <div class="mb-2"><strong>Gender:</strong> {{ user.gender or 'Not set' }}</div>
+                    <!-- The IDs 'profileCountry' and 'profileCity' are used by the script -->
+                    <div class="mb-2"><strong>Country:</strong> <span id="profileCountry">{{ country_name }}</span>
+                    </div>
+                    <div class="mb-2"><strong>City:</strong> <span id="profileCity">{{ city_name }}</span></div>
+                    <div class="mb-2"><strong>Date of Birth:</strong> {{ user.dob or 'Not set' }}</div>
+                    <div class="mb-2"><strong>Phone:</strong> {{ user.phone or 'Not set' }}</div>
+                    <div class="mb-2"><strong>Address:</strong> {{ user.address or 'Not set' }}</div>
+                    <div class="mb-3"><strong>Skills:</strong> {{ user.skills or 'Not set' }}</div>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{{ url_for('home') }}" class="btn btn-secondary">Back to Home</a>
+                    <a href="{{ url_for('account') }}" class="btn btn-primary">Edit Account</a>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Stories and Weather Column -->
+        <div class="weather-container card shadow-sm">
+            <div class="weather-header card-header bg-primary text-white">
+                <h5 class="mb-1">Weather in <span id="location">{{ city_name or 'Your City' }}</span></h5>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div id="current-date" class="small">Loading...</div>
+                    <button id="refresh-btn" class="btn btn-sm btn-light"><i class="fas fa-sync-alt"></i></button>
+                </div>
+            </div>
+
+            <div class="current-weather card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-center">
+                        <div class="weather-icon-large" style="font-size: 80px;" id="weather-emoji">--</div>
+                        <div class="weather-desc mt-2" id="weather-description">Loading...</div>
+                    </div>
+                    <div class="col-md-6 text-center text-md-start mt-3 mt-md-0">
+                        <div class="temperature" id="current-temp">--°C</div>
+                        <div class="precipitation-prob mt-2">Precipitation: <span id="precipitation">--</span>%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="weather-details p-3">
+                <div class="detail-item d-flex justify-content-between py-1 border-bottom"><span>Feels like</span><span
+                        id="feels-like">--°C</span></div>
+                <div class="detail-item d-flex justify-content-between py-1 border-bottom"><span>Humidity</span><span
+                        id="humidity">--%</span></div>
+                <div class="detail-item d-flex justify-content-between py-1 border-bottom"><span>Wind</span><span
+                        id="wind">-- km/h</span></div>
+                <div class="detail-item d-flex justify-content-between py-1"><span>Pressure</span><span id="pressure">--
+                        hPa</span></div>
+            </div>
+
+            <ul class="nav nav-tabs" id="weatherTabs" role="tablist">
+                <li class="nav-item" role="presentation"><button class="nav-link active" id="hourly-tab"
+                        data-bs-toggle="tab" data-bs-target="#hourly" type="button">Hourly</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" id="daily-tab" data-bs-toggle="tab"
+                        data-bs-target="#daily" type="button">Daily</button></li>
+            </ul>
+
+            <div class="tab-content" id="weatherTabsContent">
+                <div class="tab-pane fade show active" id="hourly" role="tabpanel">
+                    <div class="hourly-forecast p-2">
+                        <div class="row flex-nowrap overflow-auto" id="hourly-forecast-container">
+                            <!-- Hourly forecast injected by script -->
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="daily" role="tabpanel">
+                    <div class="daily-forecast p-2">
+                        <div class="row flex-nowrap overflow-auto" id="daily-forecast-container">
+                            <!-- Daily forecast injected by script -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="last-updated card-footer text-muted small text-end">
+                Last updated: <span id="update-time">Never</span>
+            </div>
+        </div>
+
+
+
+        <!-- Dynamic Weather Card -->
+        
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // --- CONFIGURATION ---
+        // Make sure this is your valid, active API key.
+        const WEATHER_API_KEY = '89b2740cdf1c00198dc20eaf9cf4fe4f';
+
+        // --- EMOJI MAPPING ---
+        const weatherEmojiMap = {
+            '01d': '☀️', '01n': '🌙', '02d': '⛅️', '02n': '☁️', '03d': '☁️',
+            '03n': '☁️', '04d': '☁️', '04n': '☁️', '09d': '🌧', '09n': '🌧',
+            '10d': '🌦', '10n': '🌧', '11d': '⛈', '11n': '⛈', '13d': '❄️',
+            '13n': '❄️', '50d': '🌫', '50n': '🌫'
+        };
+
+        // --- DOM ELEMENTS ---
+        const cityElement = document.getElementById('profileCity');
+        const countryElement = document.getElementById('profileCountry');
+
+        // --- HELPER FUNCTIONS ---
+        const formatTime = (timestamp) => new Date(timestamp * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        const formatDay = (dateStr) => new Date(dateStr).toLocaleDateString([], { weekday: 'short' });
+
+        // --- UI UPDATE FUNCTION ---
+        function updateWeatherUI(currentData, forecastData, cityName) {
+            // Update current weather
+            document.getElementById('location').textContent = cityName;
+            document.getElementById('current-date').textContent = new Date().toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit' });
+            document.getElementById('current-temp').textContent = `${Math.round(currentData.main.temp)}°C`;
+            document.getElementById('weather-description').textContent = currentData.weather[0].description;
+            document.getElementById('feels-like').textContent = `${Math.round(currentData.main.feels_like)}°C`;
+            document.getElementById('humidity').textContent = `${currentData.main.humidity}%`;
+            document.getElementById('wind').textContent = `${(currentData.wind.speed * 3.6).toFixed(1)} km/h`;
+            document.getElementById('pressure').textContent = `${currentData.main.pressure} hPa`;
+            document.getElementById('weather-emoji').textContent = weatherEmojiMap[currentData.weather[0].icon] || '❓';
+
+            // Update hourly forecast
+            const hourlyContainer = document.getElementById('hourly-forecast-container');
+            hourlyContainer.innerHTML = '';
+            forecastData.list.slice(0, 8).forEach(hour => {
+                const hourItem = document.createElement('div');
+                hourItem.className = 'col text-center p-2';
+                hourItem.innerHTML = `<div class="small text-muted">${formatTime(hour.dt)}</div><div class="h5 my-1">${weatherEmojiMap[hour.weather[0].icon] || '❓'}</div><div class="fw-bold">${Math.round(hour.main.temp)}°</div><div class="small text-primary">${Math.round(hour.pop * 100)}%</div>`;
+                hourlyContainer.appendChild(hourItem);
+            });
+            document.getElementById('precipitation').textContent = Math.round(forecastData.list[0].pop * 100);
+
+            // Process and update the daily forecast
+            const dailyContainer = document.getElementById('daily-forecast-container');
+            dailyContainer.innerHTML = '';
+            const dailyData = {};
+            forecastData.list.forEach(item => {
+                const date = item.dt_txt.split(' ')[0];
+                if (!dailyData[date]) { dailyData[date] = { temps: [], nightTemps: [], icons: {} }; }
+                dailyData[date].temps.push(item.main.temp);
+                if (new Date(item.dt * 1000).getHours() >= 18) { dailyData[date].nightTemps.push(item.main.temp_min); }
+                const icon = item.weather[0].icon;
+                dailyData[date].icons[icon] = (dailyData[date].icons[icon] || 0) + 1;
+            });
+            Object.keys(dailyData).slice(0, 5).forEach(date => {
+                const day = dailyData[date];
+                const dayTemp = Math.round(Math.max(...day.temps));
+                const nightTemp = day.nightTemps.length > 0 ? Math.round(Math.min(...day.nightTemps)) : Math.round(Math.min(...day.temps));
+                const representativeIcon = Object.keys(day.icons).reduce((a, b) => day.icons[a] > day.icons[b] ? a : b);
+                const dayItem = document.createElement('div');
+                dayItem.className = 'col text-center p-2';
+                dayItem.innerHTML = `<div class="small text-muted">${formatDay(date)}</div><div class="h5 my-1">${weatherEmojiMap[representativeIcon] || '❓'}</div><div class="fw-bold">${dayTemp}°</div><div class="text-muted">${nightTemp}°</div>`;
+                dailyContainer.appendChild(dayItem);
+            });
+            document.getElementById('update-time').textContent = new Date().toLocaleTimeString();
+        }
+
+        // --- API FETCH FUNCTION ---
+        async function fetchWeatherData() {
+            const city = cityElement.textContent.trim();
+            const country = countryElement.textContent.trim();
+            if (!city) {
+                document.getElementById('weather-description').textContent = 'City is not set in the profile.';
+                return;
+            }
+            try {
+                // Step 1: Get coordinates for the city (this is free)
+                const geoUrl = `https://api.openweathermap.org/geo/1.0/direct?q=${city},${country}&limit=1&appid=${WEATHER_API_KEY}`;
+                const geoResponse = await fetch(geoUrl);
+                if (!geoResponse.ok) throw new Error('Failed to fetch geo data. Check API Key.');
+                const geoData = await geoResponse.json();
+                if (geoData.length === 0) throw new Error(`City '${city}' could not be found.`);
+                const { lat, lon } = geoData[0];
+
+                // Step 2: Use the FREE endpoints for current weather and forecast
+                const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${WEATHER_API_KEY}&units=metric`;
+                const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${WEATHER_API_KEY}&units=metric`;
+
+                const [currentResponse, forecastResponse] = await Promise.all([
+                    fetch(currentWeatherUrl),
+                    fetch(forecastUrl)
+                ]);
+
+                if (!currentResponse.ok || !forecastResponse.ok) throw new Error('Failed to fetch weather data.');
+
+                const currentData = await currentResponse.json();
+                const forecastData = await forecastResponse.json();
+
+                // Step 3: Update the UI with the data
+                updateWeatherUI(currentData, forecastData, city);
+
+            } catch (error) {
+                console.error('Weather Fetch Error:', error);
+                document.getElementById('weather-description').textContent = error.message;
+            }
+        }
+
+        // --- INITIALIZATION ---
+        fetchWeatherData();
+        document.getElementById('refresh-btn').addEventListener('click', fetchWeatherData);
+    });
+</script>
+
+
+{% endblock %}

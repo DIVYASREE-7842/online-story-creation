@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #3498db, #2c3e50);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .content-area {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        
+        .profile-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+        }
+        
+        .weather-section {
+            flex: 2;
+            min-width: 400px;
+            padding: 20px;
+        }
+        
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .profile-pic {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #3498db;
+            margin: 0 auto 15px;
+        }
+        
+        .profile-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .profile-location {
+            color: #6c757d;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .profile-details {
+            text-align: left;
+            margin-top: 20px;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .location-info {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .current-weather {
+            background: linear-gradient(90deg, #3498db, #2c3e50);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .weather-icon {
+            font-size: 64px;
+        }
+        
+        .temperature {
+            font-size: 48px;
+            font-weight: 700;
+        }
+        
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .detail-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .detail-value {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+        
+        .forecast {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .forecast-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .forecast-day {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .forecast-temp {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+        
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+            position: absolute;
+            right: 20px;
+            top: 20px;
+        }
+        
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+        
+        .last-login {
+            font-size: 14px;
+            margin-top: 10px;
+            color: #e0e0e0;
+        }
+        
+        .location-selector {
+            margin-top: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .update-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+            width: 100%;
+        }
+        
+        .update-btn:hover {
+            background: #2980b9;
+        }
+        
+        @media (max-width: 768px) {
+            .content-area {
+                flex-direction: column;
+            }
+            
+            .profile-section {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+            
+            .current-weather {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .weather-details, .forecast {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .logout-btn {
+                position: relative;
+                margin-top: 15px;
+                right: 0;
+                top: 0;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .weather-details, .forecast {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-cloud-sun"></i> Weather Dashboard</h1>
+            <p>Welcome back! Here's your personalized weather report</p>
+            <div class="last-login">Last login: <span id="lastLogin">Today at 10:30 AM</span></div>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+        
+        <div class="app-container">
+            <div class="content-area">
+                <!-- Profile Section -->
+                <div class="profile-section">
+                    <div class="profile-card">
+                        <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=200&q=80" alt="Profile Picture" class="profile-pic">
+                        <div class="profile-name">John Smith</div>
+                        <div class="profile-location">
+                            <i class="fas fa-map-marker-alt"></i> 
+                            <span id="userLocation">New York, USA</span>
+                        </div>
+                        <p>Weather enthusiast and outdoor adventurer</p>
+                    </div>
+                    
+                    <div class="profile-details">
+                        <h3>Account Details</h3>
+                        <div class="detail-item">
+                            <span>Email:</span>
+                            <span>john.smith@example.com</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Phone:</span>
+                            <span>+1 (555) 123-4567</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Member since:</span>
+                            <span>January 2023</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Plan:</span>
+                            <span>Premium</span>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-details">
+                        <h3>Location Details</h3>
+                        <div class="detail-item">
+                            <span>Country:</span>
+                            <span id="profileCountry">United States</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>State:</span>
+                            <span id="profileState">New York</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>City:</span>
+                            <span id="profileCity">New York City</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Timezone:</span>
+                            <span>EST (UTC-5)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="location-selector">
+                        <h3>Update Location</h3>
+                        <div class="form-group">
+                            <label for="country">Country</label>
+                            <select id="country">
+                                <option value="USA">United States</option>
+                                <option value="UK">United Kingdom</option>
+                                <option value="India">India</option>
+                                <option value="Australia">Australia</option>
+                                <option value="Canada">Canada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="state">State</label>
+                            <select id="state">
+                                <option value="California">California</option>
+                                <option value="Texas">Texas</option>
+                                <option value="New York" selected>New York</option>
+                                <option value="Maharashtra">Maharashtra</option>
+                                <option value="Victoria">Victoria</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <select id="city">
+                                <option value="New York" selected>New York</option>
+                                <option value="Los Angeles">Los Angeles</option>
+                                <option value="London">London</option>
+                                <option value="Mumbai">Mumbai</option>
+                                <option value="Sydney">Sydney</option>
+                                <option value="Toronto">Toronto</option>
+                            </select>
+                        </div>
+                        <button class="update-btn" onclick="updateLocation()">Update Location & Weather</button>
+                    </div>
+                </div>
+                
+                <!-- Weather Section -->
+                <div class="weather-section">
+                    <div class="dashboard-header">
+                        <div class="location-info">
+                            <i class="fas fa-map-marker-alt"></i> 
+                            <span id="weatherLocation">New York, USA</span>
+                        </div>
+                        <div id="currentDate">Monday, June 12, 2023</div>
+                    </div>
+                    
+                    <div class="current-weather">
+                        <div>
+                            <div class="weather-icon">
+                                <i class="fas fa-sun" id="weatherIcon"></i>
+                            </div>
+                            <div class="weather-condition" id="weatherCondition">Sunny</div>
+                        </div>
+                        <div class="temperature" id="temperature">25°C</div>
+                        <div>
+                            <div>High: <span id="highTemp">28</span>°C</div>
+                            <div>Low: <span id="lowTemp">18</span>°C</div>
+                        </div>
+                    </div>
+                    
+                    <div class="weather-details">
+                        <div class="detail-card">
+                            <div><i class="fas fa-wind"></i> Wind</div>
+                            <div class="detail-value" id="windSpeed">10 km/h</div>
+                            <div id="windDirection">Northwest</div>
+                        </div>
+                        <div class="detail-card">
+                            <div><i class="fas fa-tint"></i> Humidity</div>
+                            <div class="detail-value" id="humidity">65%</div>
+                            <div>Moderate</div>
+                        </div>
+                        <div class="detail-card">
+                            <div><i class="fas fa-eye"></i> Visibility</div>
+                            <div class="detail-value" id="visibility">16 km</div>
+                            <div>Good</div>
+                        </div>
+                        <div class="detail-card">
+                            <div><i class="fas fa-temperature-high"></i> Feels Like</div>
+                            <div class="detail-value" id="feelsLike">27°C</div>
+                            <div>Warm</div>
+                        </div>
+                    </div>
+                    
+                    <h3>5-Day Forecast</h3>
+                    <div class="forecast" id="forecastContainer">
+                        <!-- Forecast will be generated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Function to handle logout
+        function logout() {
+            if(confirm('Are you sure you want to logout?')) {
+                alert('Logout successful! Redirecting to login page...');
+                // In a real app, this would redirect to the login page
+            }
+        }
+        
+        // Update the current date
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+        }
+        
+        // Simulate user data - in a real app this would come from a database
+        const userData = {
+            name: "John Smith",
+            email: "john.smith@example.com",
+            country: "United States",
+            state: "New York",
+            city: "New York City",
+            lastLogin: "Today at 10:30 AM"
+        };
+        
+        // Weather data for different cities
+        const weatherData = {
+            "New York": {
+                condition: "Sunny",
+                temperature: 25,
+                high: 28,
+                low: 18,
+                windSpeed: "10 km/h",
+                windDirection: "Northwest",
+                humidity: "65%",
+                visibility: "16 km",
+                feelsLike: "27°C",
+                forecast: [
+                    { day: "Tuesday", icon: "cloud-sun", temp: 26, condition: "Partly cloudy" },
+                    { day: "Wednesday", icon: "cloud", temp: 22, condition: "Cloudy" },
+                    { day: "Thursday", icon: "cloud-rain", temp: 19, condition: "Showers" },
+                    { day: "Friday", icon: "sun", temp: 24, condition: "Sunny" },
+                    { day: "Saturday", icon: "sun", temp: 25, condition: "Sunny" }
+                ]
+            },
+            "Los Angeles": {
+                condition: "Sunny",
+                temperature: 30,
+                high: 33,
+                low: 22,
+                windSpeed: "8 km/h",
+                windDirection: "South",
+                humidity: "45%",
+                visibility: "20 km",
+                feelsLike: "31°C",
+                forecast: [
+                    { day: "Tuesday", icon: "sun", temp: 31, condition: "Sunny" },
+                    { day: "Wednesday", icon: "sun", temp: 32, condition: "Sunny" },
+                    { day: "Thursday", icon: "sun", temp: 29, condition: "Sunny" },
+                    { day: "Friday", icon: "cloud-sun", temp: 28, condition: "Partly cloudy" },
+                    { day: "Saturday", icon: "sun", temp: 30, condition: "Sunny" }
+                ]
+            },
+            "London": {
+                condition: "Cloudy",
+                temperature: 15,
+                high: 17,
+                low: 12,
+                windSpeed: "12 km/h",
+                windDirection: "West",
+                humidity: "75%",
+                visibility: "10 km",
+                feelsLike: "14°C",
+                forecast: [
+                    { day: "Tuesday", icon: "cloud", temp: 16, condition: "Cloudy" },
+                    { day: "Wednesday", icon: "cloud-rain", temp: 14, condition: "Light rain" },
+                    { day: "Thursday", icon: "cloud-sun", temp: 17, condition: "Partly cloudy" },
+                    { day: "Friday", icon: "cloud", temp: 15, condition: "Cloudy" },
+                    { day: "Saturday", icon: "cloud-rain", temp: 13, condition: "Rain" }
+                ]
+            },
+            "Mumbai": {
+                condition: "Rain",
+                temperature: 28,
+                high: 30,
+                low: 26,
+                windSpeed: "15 km/h",
+                windDirection: "Southwest",
+                humidity: "85%",
+                visibility: "8 km",
+                feelsLike: "32°C",
+                forecast: [
+                    { day: "Tuesday", icon: "cloud-rain", temp: 27, condition: "Rain" },
+                    { day: "Wednesday", icon: "cloud", temp: 29, condition: "Cloudy" },
+                    { day: "Thursday", icon: "cloud-sun", temp: 30, condition: "Partly cloudy" },
+                    { day: "Friday", icon: "sun", temp: 31, condition: "Sunny" },
+                    { day: "Saturday", icon: "sun", temp: 32, condition: "Sunny" }
+                ]
+            },
+            "Sydney": {
+                condition: "Sunny",
+                temperature: 22,
+                high: 25,
+                low: 18,
+                windSpeed: "14 km/h",
+                windDirection: "East",
+                humidity: "60%",
+                visibility: "18 km",
+                feelsLike: "23°C",
+                forecast: [
+                    { day: "Tuesday", icon: "sun", temp: 23, condition: "Sunny" },
+                    { day: "Wednesday", icon: "cloud-sun", temp: 21, condition: "Partly cloudy" },
+                    { day: "Thursday", icon: "cloud", temp: 20, condition: "Cloudy" },
+                    { day: "Friday", icon: "cloud-rain", temp: 19, condition: "Showers" },
+                    { day: "Saturday", icon: "cloud-sun", temp: 22, condition: "Partly cloudy" }
+                ]
+            },
+            "Toronto": {
+                condition: "Cloudy",
+                temperature: 18,
+                high: 20,
+                low: 15,
+                windSpeed: "11 km/h",
+                windDirection: "North",
+                humidity: "70%",
+                visibility: "12 km",
+                feelsLike: "17°C",
+                forecast: [
+                    { day: "Tuesday", icon: "cloud", temp: 17, condition: "Cloudy" },
+                    { day: "Wednesday", icon: "cloud-rain", temp: 16, condition: "Light rain" },
+                    { day: "Thursday", icon: "cloud-sun", temp: 19, condition: "Partly cloudy" },
+                    { day: "Friday", icon: "sun", temp: 21, condition: "Sunny" },
+                    { day: "Saturday", icon: "sun", temp: 22, condition: "Sunny" }
+                ]
+            }
+        };
+        
+        // Update the page with user data
+        function loadUserData() {
+            document.getElementById('userLocation').textContent = `${userData.city}, ${userData.country}`;
+            document.getElementById('weatherLocation').textContent = `${userData.city}, ${userData.country}`;
+            document.getElementById('profileCountry').textContent = userData.country;
+            document.getElementById('profileState').textContent = userData.state;
+            document.getElementById('profileCity').textContent = userData.city;
+            document.getElementById('lastLogin').textContent = userData.lastLogin;
+            
+            // Set the dropdown values
+            document.getElementById('country').value = userData.country;
+            document.getElementById('state').value = userData.state;
+            document.getElementById('city').value = userData.city;
+            
+            // Update weather based on current city
+            updateWeather(userData.city);
+        }
+        
+        // Update weather information based on selected city
+        function updateWeather(city) {
+            const weather = weatherData[city];
+            
+            if (weather) {
+                document.getElementById('weatherIcon').className = `fas fa-${weather.condition.toLowerCase() === 'sunny' ? 'sun' : weather.condition.toLowerCase() === 'cloudy' ? 'cloud' : weather.condition.toLowerCase() === 'rain' ? 'cloud-rain' : 'cloud-sun'}`;
+                document.getElementById('weatherCondition').textContent = weather.condition;
+                document.getElementById('temperature').textContent = `${weather.temperature}°C`;
+                document.getElementById('highTemp').textContent = weather.high;
+                document.getElementById('lowTemp').textContent = weather.low;
+                document.getElementById('windSpeed').textContent = weather.windSpeed;
+                document.getElementById('windDirection').textContent = weather.windDirection;
+                document.getElementById('humidity').textContent = weather.humidity;
+                document.getElementById('visibility').textContent = weather.visibility;
+                document.getElementById('feelsLike').textContent = weather.feelsLike;
+                
+                // Update forecast
+                const forecastContainer = document.getElementById('forecastContainer');
+                forecastContainer.innerHTML = '';
+                
+                weather.forecast.forEach(day => {
+                    const forecastCard = document.createElement('div');
+                    forecastCard.className = 'forecast-card';
+                    forecastCard.innerHTML = `
+                        <div class="forecast-day">${day.day}</div>
+                        <div class="forecast-icon"><i class="fas fa-${day.icon}"></i></div>
+                        <div class="forecast-temp">${day.temp}°C</div>
+                        <div>${day.condition}</div>
+                    `;
+                    forecastContainer.appendChild(forecastCard);
+                });
+            }
+        }
+        
+        // Update location and weather when user changes location
+        function updateLocation() {
+            const country = document.getElementById('country').value;
+            const state = document.getElementById('state').value;
+            const city = document.getElementById('city').value;
+            
+            // Update user data
+            userData.country = country;
+            userData.state = state;
+            userData.city = city;
+            
+            // Update UI
+            document.getElementById('userLocation').textContent = `${city}, ${country}`;
+            document.getElementById('weatherLocation').textContent = `${city}, ${country}`;
+            document.getElementById('profileCountry').textContent = country;
+            document.getElementById('profileState').textContent = state;
+            document.getElementById('profileCity').textContent = city;
+            
+            // Update weather
+            updateWeather(city);
+            
+            alert('Location updated successfully!');
+        }
+        
+        // Initialize the page
+        window.onload = function() {
+            updateDate();
+            loadUserData();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+{% block title %}my account {% endblock %}
+{% block content %}
+<div class="container mt-5 d-flex justify-content-center">
+    <div class="card shadow-lg border-0 rounded-3" style="max-width: 700px; width: 100%;">
+        <div class="card-header bg-primary text-white text-center py-3">
+            <h3 class="mb-0"><i class="fas fa-user-edit me-2"></i>Update Account</h3>
+        </div>
+        <div class="card-body p-4">
+            <form action="{{url_for('account')}}" method="POST" enctype="multipart/form-data" class="row g-3">
+
+                <!-- Profile Photo -->
+                <div class="text-center mb-4">
+                    {% if user.photo %}
+                    <img src="{{ url_for('static', filename='uploads/' ~ user.photo) }}" alt="Profile Photo"
+                        class="rounded-circle shadow-sm mb-2 profile-img"
+                        style="width:120px;height:120px; object-fit:cover;">
+                    {% else %}
+                    <img src="https://via.placeholder.com/120" alt="Profile Photo"
+                        class="rounded-circle shadow-sm mb-2 profile-img">
+                    {% endif %}
+                    <div>
+                        <label class="form-label"><strong>Profile Photo</strong></label>
+                        <input type="file" name="profile_photo" class="form-control">
+                    </div>
+                </div>
+
+                <!-- Username -->
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Username</strong></label>
+                    <input type="text" name="username" class="form-control" value="{{ user.username }}" required>
+                </div>
+
+                <!-- Gender -->
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Gender</strong></label><br>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="gender" value="Male" {% if
+                            user.gender=="Male" %}checked{% endif %}>
+                        <label class="form-check-label">Male</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="gender" value="Female" {% if
+                            user.gender=="Female" %}checked{% endif %}>
+                        <label class="form-check-label">Female</label>
+                    </div>
+
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="gender" value="Others" {% if
+                            user.gender=="Others" %}checked{% endif %}>
+                        <label class="form-check-label">Others</label>
+                    </div>
+                </div>
+
+                <!-- Country, State, City -->
+                <div class="col-12 location-selects">
+                    <label class="form-label"><strong>Location</strong></label>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label"><small>Country</small></label>
+                            <select name="country_code" id="country" class="form-select mb-2" required>
+                                <option value="">{{ country_name }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label"><small>State</small></label>
+                            <select name="state_code" id="state" class="form-select mb-2" required>
+                                <option value="">{{ state_name }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label"><small>City</small></label>
+                            <select name="city_id" id="city" class="form-select mb-2" required>
+                                <option value="">{{ city_name }}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DOB -->
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Date of Birth</strong></label>
+                    <input type="date" name="dob" class="form-control" value="{{ user.dob|safe }}">
+                </div>
+
+                <!-- Phone -->
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Phone</strong></label>
+                    <input type="tel" name="phone" class="form-control" value="{{ user.phone }}" required>
+                </div>
+
+                <!-- Address -->
+                <div class="col-12">
+                    <label class="form-label"><strong>Address</strong></label>
+                    <textarea name="address" class="form-control" rows="2">{{ user.address }}</textarea>
+                </div>
+
+                <!-- Skills -->
+                <div class="col-12">
+                    <label class="form-label"><strong>Skills</strong></label>
+                    <div class="d-flex flex-wrap gap-3">
+                        {% for skill in ["Writing","Editing","Playing","Design"] %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="skills" value="{{ skill }}" {% if
+                                user.skills and skill in user.skills.split(',') %}checked{% endif %}>
+                            <label class="form-check-label">{{ skill }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="col-12">
+                    <label class="form-label"><strong>Email</strong></label>
+                    <input type="email" name="email" class="form-control"
+                        value="{{ user.email if user.email is defined else '' }}">
+                </div>
+
+                <!-- Password Update -->
+                <div class="col-12 mt-4">
+                    <h5 class="border-bottom pb-2">Change Password</h5>
+                    <input type="password" name="old_password" class="form-control mb-2" placeholder="Old Password">
+                    <input type="password" name="new_password" class="form-control mb-2" placeholder="New Password">
+                    <input type="password" name="confirm_password" class="form-control"
+                        placeholder="Confirm New Password">
+                </div>
+
+                <!-- Submit -->
+                <div class="col-12 text-center mt-4">
+                    <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-2"></i>Save
+                        Changes</button>
+                    <a href="{{url_for('profile')}}" class="btn btn-light ms-2"><i
+                            class="fas fa-times me-2"></i>Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // =========================
+    // Enhanced Dropdown Loading with Current Selection
+    // =========================
+
+    // Load countries with current selection
+    async function loadCountries(selectElementId, selectedCode = null) {
+        const selectElement = document.getElementById(selectElementId);
+        if (!selectElement) return;
+
+        try {
+            const response = await fetch('/api/countries');
+            if (!response.ok) throw new Error('Failed to fetch countries');
+            
+            const countries = await response.json();
+
+            selectElement.innerHTML = '<option value="">Select Country</option>';
+
+            countries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.iso2;
+                option.textContent = country.name;
+                // Select the current user's country
+                if (selectedCode && country.iso2 === selectedCode) {
+                    option.selected = true;
+                }
+                selectElement.appendChild(option);
+            });
+
+            // Enable country select
+            selectElement.disabled = false;
+
+        } catch (error) {
+            console.error('Error loading countries:', error);
+            selectElement.innerHTML = '<option value="">Error loading countries</option>';
+        }
+    }
+
+    // Load states with current selection
+    async function loadStates(countryCode, selectElementId, selectedCode = null) {
+        const selectElement = document.getElementById(selectElementId);
+        if (!selectElement || !countryCode) return;
+
+        try {
+            const response = await fetch(`/api/countries/${countryCode}/states`);
+            if (!response.ok) throw new Error('Failed to fetch states');
+            
+            const states = await response.json();
+
+            selectElement.innerHTML = '<option value="">Select State</option>';
+
+            states.forEach(state => {
+                const option = document.createElement('option');
+                option.value = state.iso2;
+                option.textContent = state.name;
+                // Select the current user's state
+                if (selectedCode && state.iso2 === selectedCode) {
+                    option.selected = true;
+                }
+                selectElement.appendChild(option);
+            });
+
+            // Enable state select
+            selectElement.disabled = false;
+
+        } catch (error) {
+            console.error('Error loading states:', error);
+            selectElement.innerHTML = '<option value="">Error loading states</option>';
+        }
+    }
+
+    // Load cities with current selection
+    async function loadCities(countryCode, stateCode, selectElementId, selectedCode = null) {
+        const selectElement = document.getElementById(selectElementId);
+        if (!selectElement || !countryCode || !stateCode) return;
+
+        try {
+            const response = await fetch(`/api/countries/${countryCode}/states/${stateCode}/cities`);
+            if (!response.ok) throw new Error('Failed to fetch cities');
+            
+            const cities = await response.json();
+
+            selectElement.innerHTML = '<option value="">Select City</option>';
+
+            cities.forEach(city => {
+                const option = document.createElement('option');
+                option.value = city.id;
+                option.textContent = city.name;
+                // Select the current user's city
+                if (selectedCode && city.id == selectedCode) {
+                    option.selected = true;
+                }
+                selectElement.appendChild(option);
+            });
+
+            // Enable city select
+            selectElement.disabled = false;
+
+        } catch (error) {
+            console.error('Error loading cities:', error);
+            selectElement.innerHTML = '<option value="">Error loading cities</option>';
+        }
+    }
+
+    // =========================
+    // Initialize Dropdowns with Current Values
+    // =========================
+    document.addEventListener('DOMContentLoaded', function() {
+        const countrySelect = document.getElementById('country');
+        const stateSelect = document.getElementById('state');
+        const citySelect = document.getElementById('city');
+
+        // Get current values from template
+        const selectedCountry = "{{ user.country_id }}";
+        const selectedState = "{{ user.state_id }}";
+        const selectedCity = "{{ user.city_id }}";
+
+        console.log('Current values:', selectedCountry, selectedState, selectedCity);
+
+        // Load countries first
+        loadCountries('country', selectedCountry);
+
+        // When country changes, load states
+        if (countrySelect) {
+            countrySelect.addEventListener('change', function() {
+                const countryCode = this.value;
+                if (stateSelect) {
+                    stateSelect.innerHTML = '<option value="">Loading states...</option>';
+                    stateSelect.disabled = true;
+                }
+                if (citySelect) {
+                    citySelect.innerHTML = '<option value="">Select state first</option>';
+                    citySelect.disabled = true;
+                }
+                if (countryCode) {
+                    loadStates(countryCode, 'state');
+                }
+            });
+        }
+
+        // When state changes, load cities
+        if (stateSelect) {
+            stateSelect.addEventListener('change', function() {
+                const stateCode = this.value;
+                const countryCode = countrySelect ? countrySelect.value : null;
+                if (citySelect) {
+                    citySelect.innerHTML = '<option value="">Loading cities...</option>';
+                    citySelect.disabled = true;
+                }
+                if (countryCode && stateCode) {
+                    loadCities(countryCode, stateCode, 'city');
+                }
+            });
+        }
+
+        // After countries load, load states and cities for current selection
+        setTimeout(() => {
+            if (selectedCountry) {
+                loadStates(selectedCountry, 'state', selectedState);
+                
+                // Load cities after states are loaded
+                setTimeout(() => {
+                    if (selectedState) {
+                        loadCities(selectedCountry, selectedState, 'city', selectedCity);
+                    }
+                }, 500);
+            }
+        }, 500);
+    });
+</script>
+
+{% endblock %}

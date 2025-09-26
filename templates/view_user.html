@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-lg border-0">
+        {% if story.auth_pp %}
+        <img src="{{ url_for('static', filename='uploads/' ~ story.auth_pp) }}" alt="{{ story.author }}"
+            class="card-img-top mt-1" style="height:600px; object-fit: cover;">
+        {% endif %}
+
+        <div class="card-body">
+            <h3 class="card-title">{{ story.title }}</h3>
+            <p class="text-muted">
+                <span class="text-dark fw-bold">Genre:</span> {{ story.genre }} |
+                <span class="text-dark fw-bold">Author:</span> {{ story.author }}
+            </p>
+            <p class="card-text">{{ story.content }}</p>
+        </div>
+        <div class="card-footer bg-white d-flex align-items-center gap-2">
+
+            <div class="d-flex align-items-center gap-2">
+                <!-- Like Button -->
+                <form action="{{ url_for('like_story', id=story.id) }}" method="post">
+                    <button type="submit" class="btn btn-outline-success">
+                        <i class="bi bi-hand-thumbs-up"></i> Like {{ story.likes }}
+                    </button>
+                </form>
+
+                <!-- Dislike Button -->
+                <form action="{{ url_for('dislike_story', id=story.id) }}" method="post">
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-hand-thumbs-down"></i> Dislike {{ story.dislikes }}
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="text-center mt-5">
+    <a href="{{url_for('view_stories')}}" class="btn btn-outline-dark"><i class="bi bi-arrow-left me-2"></i>Back to
+        stories</a>
+</div>
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+{% endblock %}
